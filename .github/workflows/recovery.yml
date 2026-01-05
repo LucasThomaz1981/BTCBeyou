@@ -1,0 +1,33 @@
+name: Bitcoin Recovery Parallel Search
+
+on:
+  workflow_dispatch: # Permite iniciar manualmente
+
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # Cria 20 instâncias paralelas
+        worker_id: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+
+      - name: Install dependencies
+        run: pip install base58 ecdsa
+
+      - name: Run Recovery Script
+        env:
+          # Use Secrets do GitHub para não expor sua Seed no código!
+          SEED_MASTER: ${{ secrets.SEED_MASTER }} 
+          TARGET_HASH160: "74d7cc7f9622c6c8bb07ae3209df2a55c2d8ccbc"
+          TARGET_ADDR: "1BeouDc6jtHpitvPz3gR3LQnBGb7dKRrtC"
+        run: |
+          python recovery_worker.py ${{ matrix.worker_id }} 1000000
